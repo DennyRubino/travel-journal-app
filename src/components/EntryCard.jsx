@@ -1,14 +1,20 @@
 import { formatKm, haversineKm } from "../utils/geo.js";
 
-export default function EntryCard({ entry, onClick, anchor, view }) {
-  const cover = entry.media.find((m) => m.type === "image");
+export default function EntryCard({ entry, onClick, anchor, view, flashId }) {
+  const cover = entry.media?.find((m) => m.type === "image");
   const distance =
     anchor && entry.lat != null && entry.lng != null
       ? haversineKm(anchor, { lat: entry.lat, lng: entry.lng })
       : undefined;
 
+  const isFlash = entry.id === flashId;
+
   return (
-    <div className={`card overflow-hidden ${view === "list" ? "flex" : ""}`}>
+    <div
+      className={`card overflow-hidden ${view === "list" ? "flex" : ""} ${
+        isFlash ? "ring-2 ring-amber-400 transition-all" : ""
+      }`}
+    >
       {cover && (
         <img
           src={cover.src}
@@ -41,7 +47,7 @@ export default function EntryCard({ entry, onClick, anchor, view }) {
             <span className="badge">📍 {formatKm(distance)}</span>
           )}
         </div>
-        {entry.tags.length > 0 && (
+        {entry.tags?.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">
             {entry.tags.map((t) => (
               <span key={t} className="badge">

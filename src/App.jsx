@@ -17,6 +17,7 @@ export default function App() {
   const [sortField, setSortField] = useState("date"); // "date" | "spending" | "distance"
   const [sortDir, setSortDir] = useState("desc"); // "asc" | "desc"
   const [selected, setSelected] = useState(null);
+  const [flashId, setFlashId] = useState(null); // <- highlight nuovo post
 
   const allTags = useMemo(
     () => Array.from(new Set(entries.flatMap((e) => e.tags))).sort(),
@@ -74,9 +75,15 @@ export default function App() {
     return list;
   }, [entries, filters, sortField, sortDir]);
 
+  // Aggiunta entry: forma funzionale + highlight + scroll top
   const addEntry = (e) => {
-    setEntries([e, ...entries]);
+    setEntries((prev) => [e, ...prev]); // ✅ evita stato stantio
     setShowForm(false);
+    setFlashId(e.id);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => setFlashId(null), 2000);
+    // opzionale: pulire i filtri per mostrare sempre il nuovo post
+    // setFilters({ q: "", mood: "", tags: [] });
   };
 
   const loadDemo = () => {
@@ -157,6 +164,7 @@ export default function App() {
             view={view === "grid" ? "grid" : "list"}
             anchor={filters.anchor}
             onClick={() => setSelected(e)}
+            flashId={flashId} // <- evidenzia l’ultimo creato
           />
         ))}
       </div>
